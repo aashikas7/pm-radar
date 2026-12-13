@@ -28,6 +28,7 @@ export default function Page() {
   const [range, setRange] = useState([0, 150]);
   const [listedOnly, setListedOnly] = useState(false);
   const [hrOnly, setHrOnly] = useState(false);
+  const [indiaOnly, setIndiaOnly] = useState(false);
   const [target, setTarget] = useState([30, 50]);
   const [resume, setResume] = useState(null);
 
@@ -62,10 +63,10 @@ export default function Page() {
       (!domains.length || j.domains.some((d) => domains.includes(d))) &&
       (age === "Any" || !j.posted || (Date.now() - new Date(j.posted)) / 864e5 <= AGE[age]) &&
       (kind === "All" || j.kind === (kind === "Company careers" ? "company" : "board")) &&
-      j.hi >= range[0] && j.lo <= range[1] && (!listedOnly || j.listed) && (!hrOnly || j.emails.length));
+      j.hi >= range[0] && j.lo <= range[1] && (!listedOnly || j.listed) && (!hrOnly || j.emails.length) && (!indiaOnly || j.open));
     const by = { fit: (a, b) => b.fit - a.fit, new: (a, b) => new Date(b.posted || 0) - new Date(a.posted || 0), pay: (a, b) => b.hi - a.hi };
     return list.sort(by[sort]);
-  }, [data, q, where, levels, domains, age, kind, range, listedOnly, hrOnly, sort, resume]);
+  }, [data, q, where, levels, domains, age, kind, range, listedOnly, hrOnly, indiaOnly, sort, resume]);
 
   const count = (f) => (data ? data.jobs.filter(f).length : 0);
   const allDomains = useMemo(() => {
@@ -117,6 +118,7 @@ export default function Page() {
             <input type="range" min="0" max="150" value={range[1]} onChange={(e) => setRange([range[0], +e.target.value])} aria-label="Max salary" />
             <label className="row"><input type="checkbox" checked={listedOnly} onChange={(e) => setListedOnly(e.target.checked)} /> Listed pay only</label>
             <label className="row"><input type="checkbox" checked={hrOnly} onChange={(e) => setHrOnly(e.target.checked)} /> Has HR email</label>
+            <label className="row"><input type="checkbox" checked={indiaOnly} onChange={(e) => setIndiaOnly(e.target.checked)} /> Open to India only</label>
             <div className="lbl">Where</div>
             <div className="chips">{WHERE.map((w) => <button key={w} className={"chip" + (where.includes(w) ? " on" : "")} onClick={() => toggle(where, setWhere, w)}>{w}<small>{count((j) => j.where === w)}</small></button>)}</div>
             <div className="lbl">Level</div>
@@ -127,7 +129,7 @@ export default function Page() {
             <div className="chips">{["All", "Company careers", "Job boards"].map((k) => <button key={k} className={"chip" + (kind === k ? " on" : "")} onClick={() => setKind(k)}>{k}</button>)}</div>
             <div className="lbl">Domain</div>
             <div className="chips">{allDomains.map(([d, n]) => <button key={d} className={"chip" + (domains.includes(d) ? " on" : "")} onClick={() => toggle(domains, setDomains, d)}>{d}<small>{n}</small></button>)}</div>
-            <p><button className="btn" style={{ marginTop: 12 }} onClick={() => { setWhere([]); setLevels([]); setDomains([]); setAge("7 days"); setKind("All"); setRange([0, 150]); setListedOnly(false); setHrOnly(false); setQ(""); }}>Reset filters</button></p>
+            <p><button className="btn" style={{ marginTop: 12 }} onClick={() => { setWhere([]); setLevels([]); setDomains([]); setAge("7 days"); setKind("All"); setRange([0, 150]); setListedOnly(false); setHrOnly(false); setIndiaOnly(false); setQ(""); }}>Reset filters</button></p>
           </section>
         </aside>
 
@@ -148,7 +150,7 @@ export default function Page() {
               <div>
                 <h3>{j.title}</h3>
                 <p className="meta">{j.company} · {ago(j.posted)} · via {j.via}</p>
-                <div className="tags"><span>{j.where}</span><span>{j.level}</span>{j.region && <span>{j.region.slice(0, 40)}</span>}{j.exp && <span>{j.exp[0]}{j.exp[1] ? "–" + j.exp[1] : "+"} yrs exp</span>}{j.domains.slice(0, 2).map((d) => <span key={d}>{d}</span>)}</div>
+                <div className="tags"><span>{j.where}</span>{j.open && <span className="ok">Open to India</span>}<span>{j.level}</span>{j.region && <span>{j.region.slice(0, 40)}</span>}{j.exp && <span>{j.exp[0]}{j.exp[1] ? "–" + j.exp[1] : "+"} yrs exp</span>}{j.domains.slice(0, 2).map((d) => <span key={d}>{d}</span>)}</div>
                 <div className="pay">{j.listed ? "" : "Est. "}₹{j.lo}–{j.hi} LPA<small>{j.listed ? "Listed pay" : "Estimated market band, not employer-listed"}{j.hi >= target[0] && j.lo <= target[1] ? " · meets target" : ""}</small></div>
                 {j.emails.length > 0 && (
                   <div className="hrbox"><b>HR contact</b>

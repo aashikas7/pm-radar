@@ -22,7 +22,7 @@ input[type=range]{width:100%}input[type=text],input[type=search],select{width:10
 .btn.p{background:var(--acc);color:#0b1620;border-color:var(--acc);font-weight:600}
 .job{display:grid;grid-template-columns:1fr auto;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
 .job h3{margin:0;font-size:17px}.meta{color:var(--mute);font-size:13px;margin:2px 0 8px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.tags span{border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.tags span{border:1px solid var(--line);border-radius:6px;padding:2px 7px}.tags span.ok{color:var(--ok);border-color:var(--ok)}
 .pay{margin-top:8px;font-weight:600}.pay small{font-weight:400;color:var(--mute);margin-left:6px}
 .hrbox{margin-top:10px;border:1px dashed var(--hr);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hrbox b{color:var(--hr)}.hrbox a{color:var(--hr)}
